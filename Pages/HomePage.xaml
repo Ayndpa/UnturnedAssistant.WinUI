@@ -276,7 +276,6 @@
                                     <!-- Row: P2P Host -->
                                     <Button
                                         Style="{StaticResource SettingsRowButtonStyle}"
-                                        CornerRadius="0,0,7,7"
                                         Tag="p2p-host"
                                         Click="NavigateCard_Click">
                                         <Grid ColumnSpacing="16">
@@ -287,6 +286,31 @@
                                             </Grid.ColumnDefinitions>
                                             <FontIcon Glyph="&#xE716;" FontSize="18" VerticalAlignment="Center" />
                                             <TextBlock Grid.Column="1" Text="P2P 联机" Style="{StaticResource BodyTextBlockStyle}" VerticalAlignment="Center" />
+                                            <FontIcon
+                                                Grid.Column="2"
+                                                Glyph="&#xE76C;"
+                                                FontSize="12"
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Button>
+
+                                    <Rectangle Height="1" Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
+
+                                    <!-- Row: Steam Workshop -->
+                                    <Button
+                                        Style="{StaticResource SettingsRowButtonStyle}"
+                                        CornerRadius="0,0,7,7"
+                                        Tag="workshop"
+                                        Click="NavigateCard_Click">
+                                        <Grid ColumnSpacing="16">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <FontIcon Glyph="&#xE719;" FontSize="18" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" Text="创意工坊管理与上传" Style="{StaticResource BodyTextBlockStyle}" VerticalAlignment="Center" />
                                             <FontIcon
                                                 Grid.Column="2"
                                                 Glyph="&#xE76C;"

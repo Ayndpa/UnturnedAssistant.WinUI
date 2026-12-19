@@ -13,6 +13,7 @@ public partial class App : Application
     public static TranslationProjectService TranslationProjects { get; } = new();
     public static SystemOptimizationService SystemOptimization { get; } = new();
     public static P2PHostService P2PHost { get; } = new();
+    public static SteamWorkshopService Workshop { get; } = new();
     public static UpdateService Updater { get; } = new();
     public static UnityModelExtractor ModelExtractor { get; } = new();
     public static Direct3DModelRenderer ModelRenderer { get; } = new();

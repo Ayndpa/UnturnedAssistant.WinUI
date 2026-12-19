@@ -6,9 +6,9 @@ namespace UnturnedAssistant.WinUI.Services;
 
 public sealed class UpdateService
 {
-    public const string RepoUrl = "https://github.com/Ayndpa/unturned-assistant";
-    private const string ReleaseApiUrl = "https://api.github.com/repos/Ayndpa/unturned-assistant/releases/latest";
-    private const string ChangelogUrl = "https://raw.githubusercontent.com/Ayndpa/unturned-assistant/refs/heads/master/CHANGELOG.md";
+    public const string RepoUrl = "https://github.com/Ayndpa/UnturnedAssistant.WinUI";
+    private const string ReleaseApiUrl = "https://api.github.com/repos/Ayndpa/UnturnedAssistant.WinUI/releases/latest";
+    private const string ChangelogUrl = "https://raw.githubusercontent.com/Ayndpa/UnturnedAssistant.WinUI/refs/heads/main/CHANGELOG.md";
 
     private static readonly HttpClient Http = CreateHttpClient();
 
@@ -41,8 +41,11 @@ public sealed class UpdateService
         var htmlUrl = doc.RootElement.TryGetProperty("html_url", out var u) ? u.GetString() : RepoUrl;
         var publishedAt = doc.RootElement.TryGetProperty("published_at", out var p) ? p.GetString() : null;
 
-        string? changelog = null;
-        try { changelog = await Http.GetStringAsync(ChangelogUrl, ct); } catch { }
+        string? changelog = doc.RootElement.TryGetProperty("body", out var b) ? b.GetString() : null;
+        if (string.IsNullOrWhiteSpace(changelog))
+        {
+            try { changelog = await Http.GetStringAsync(ChangelogUrl, ct); } catch { }
+        }
 
         var info = new RemoteVersionInfo
         {

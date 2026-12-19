@@ -41,4 +41,26 @@ public static class PickerHelper
         var file = await picker.PickSaveFileAsync();
         return file?.Path;
     }
+
+    public static async Task<string?> PickImageFileAsync()
+    {
+        var window = App.MainWindowInstance;
+        if (window is null) return null;
+
+        var picker = new FileOpenPicker
+        {
+            SuggestedStartLocation = PickerLocationId.PicturesLibrary,
+            ViewMode = PickerViewMode.Thumbnail,
+        };
+        picker.FileTypeFilter.Add(".png");
+        picker.FileTypeFilter.Add(".jpg");
+        picker.FileTypeFilter.Add(".jpeg");
+        picker.FileTypeFilter.Add(".gif");
+
+        var hwnd = WindowNative.GetWindowHandle(window);
+        InitializeWithWindow.Initialize(picker, hwnd);
+
+        var file = await picker.PickSingleFileAsync();
+        return file?.Path;
+    }
 }

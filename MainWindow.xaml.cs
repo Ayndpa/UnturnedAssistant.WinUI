@@ -38,6 +38,8 @@ public sealed partial class MainWindow : Window
             }
         };
 
+        Closed += (_, _) => App.Workshop.Shutdown();
+
         // Select Home initially
         NavView.SelectedItem = NavView.MenuItems[0];
         ContentFrame.Navigate(typeof(HomePage));
@@ -95,6 +97,7 @@ public sealed partial class MainWindow : Window
             "localization" => typeof(LocalizationPage),
             "ai-translation" => typeof(AiTranslationPage),
             "p2p-host" => typeof(P2PHostPage),
+            "workshop" => typeof(WorkshopPage),
             "system-optimization" => typeof(SystemOptimizationPage),
             _ => typeof(HomePage),
         };

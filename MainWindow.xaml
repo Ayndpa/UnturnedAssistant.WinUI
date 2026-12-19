@@ -60,6 +60,11 @@
                         <FontIcon Glyph="&#xE716;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
+                <NavigationViewItem Content="创意工坊" Tag="workshop">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE719;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
                 <NavigationViewItem Content="系统优化" Tag="system-optimization">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE90F;" />
