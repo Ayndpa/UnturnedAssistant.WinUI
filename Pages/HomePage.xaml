@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="UnturnedAssistant.WinUI.Pages.HomePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer Padding="32,24">
+        <StackPanel Spacing="24" MaxWidth="1100" HorizontalAlignment="Stretch">
+
+            <!-- Hero Card -->
+            <Border
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="28">
+                <Grid ColumnSpacing="24">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Spacing="10" VerticalAlignment="Center">
+                        <TextBlock Text="Unturned 游戏助手" Style="{StaticResource TitleLargeTextBlockStyle}" />
+                        <TextBlock
+                            Text="为您提供最全面的 Unturned 物品 ID 查询、合成指南、汉化补丁管理、AI 模组翻译及系统优化。基于原生 Windows App SDK / WinUI 3 构建，带来纯粹的 Windows 11 Fluent 体验。"
+                            Style="{StaticResource BodyTextBlockStyle}"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            TextWrapping="Wrap"
+                            MaxWidth="680"
+                            HorizontalAlignment="Left" />
+                        <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,8,0,0">
+                            <Button Content="打开物品百科" Style="{StaticResource AccentButtonStyle}" Tag="id-search" Click="NavigateCard_Click" />
+                            <Button Content="系统设置" Tag="settings" Click="NavigateCard_Click" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Image
+                        Grid.Column="1"
+                        Source="ms-appx:///Assets/Square150x150Logo.png"
+                        Width="96"
+                        Height="96"
+                        VerticalAlignment="Center" />
+                </Grid>
+            </Border>
+
+            <!-- Quick Access Section -->
+            <TextBlock Text="辅助工具" Style="{StaticResource SubtitleTextBlockStyle}" />
+
+            <GridView SelectionMode="None" IsItemClickEnabled="False">
+                <GridView.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <ItemsWrapGrid Orientation="Horizontal" MaximumRowsOrColumns="3" />
+                    </ItemsPanelTemplate>
+                </GridView.ItemsPanel>
+
+                <!-- Card 1: Item Encyclopedia -->
+                <Button Tag="id-search" Click="NavigateCard_Click" Padding="20" Width="320" Height="148" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Top" Margin="0,0,12,12">
+                    <StackPanel Spacing="8">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <FontIcon Glyph="&#xE8F1;" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                            <TextBlock Text="物品百科" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                        </StackPanel>
+                        <TextBlock
+                            Text="收录游戏内武器、弹药、衣物、载具、医疗、建筑等物品 ID 与合成表，支持一键复制指令与创意工坊模组索引。"
+                            Style="{StaticResource CaptionTextBlockStyle}"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </Button>
+
+                <!-- Card 2: Maps -->
+                <Button Tag="maps" Click="NavigateCard_Click" Padding="20" Width="320" Height="148" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Top" Margin="0,0,12,12">
+                    <StackPanel Spacing="8">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <FontIcon Glyph="&#xE707;" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                            <TextBlock Text="地图雷达 (开发中)" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                        </StackPanel>
+                        <TextBlock
+                            Text="高清地图标注，为您展现 PEI、Russia、Washington 等地图上的资源分布、NPC 位置和安全区。"
+                            Style="{StaticResource CaptionTextBlockStyle}"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </Button>
+
+                <!-- Card 3: Localization -->
+                <Button Tag="localization" Click="NavigateCard_Click" Padding="20" Width="320" Height="148" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Top" Margin="0,0,12,12">
+                    <StackPanel Spacing="8">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <FontIcon Glyph="&#xE8C1;" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                            <TextBlock Text="汉化补丁" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                        </StackPanel>
+                        <TextBlock
+                            Text="从社区 API 服务器实时获取可用的汉化补丁，一键下载并自动解压安装到本地 Unturned 目录。"
+                            Style="{StaticResource CaptionTextBlockStyle}"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </Button>
+
+                <!-- Card 4: AI Translation -->
+                <Button Tag="ai-translation" Click="NavigateCard_Click" Padding="20" Width="320" Height="148" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Top" Margin="0,0,12,12">
+                    <StackPanel Spacing="8">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <FontIcon Glyph="&#xE945;" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                            <TextBlock Text="AI 翻译" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                        </StackPanel>
+                        <TextBlock
+                            Text="自动扫描 Mod 目录中缺少中文翻译的 English.dat，调用 OpenAI 兼容模型批量生成 Schinese.dat。"
+                            Style="{StaticResource CaptionTextBlockStyle}"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </Button>
+
+                <!-- Card 5: System Optimization -->
+                <Button Tag="system-optimization" Click="NavigateCard_Click" Padding="20" Width="320" Height="148" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Top" Margin="0,0,12,12">
+                    <StackPanel Spacing="8">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <FontIcon Glyph="&#xE90F;" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                            <TextBlock Text="系统优化" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                        </StackPanel>
+                        <TextBlock
+                            Text="一键开启微软拼音旧版兼容模式，并自动将虚拟内存调整到剩余空间最多的磁盘固定为 8 GB，减少卡顿。"
+                            Style="{StaticResource CaptionTextBlockStyle}"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </Button>
+
+                <!-- Card 6: Settings -->
+                <Button Tag="settings" Click="NavigateCard_Click" Padding="20" Width="320" Height="148" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Top" Margin="0,0,12,12">
+                    <StackPanel Spacing="8">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <FontIcon Glyph="&#xE713;" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                            <TextBlock Text="系统设置" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                        </StackPanel>
+                        <TextBlock
+                            Text="自定义助手主题（浅色、深色或跟随系统），配置 Unturned 游戏安装路径，检查版本更新。"
+                            Style="{StaticResource CaptionTextBlockStyle}"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </Button>
+            </GridView>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

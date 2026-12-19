@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="UnturnedAssistant.WinUI.Pages.LocalizationPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:models="using:UnturnedAssistant.WinUI.Models">
+
+    <ScrollViewer Padding="32,24">
+        <StackPanel Spacing="20" MaxWidth="1100" HorizontalAlignment="Stretch">
+
+            <!-- Page Header -->
+            <StackPanel Spacing="4">
+                <TextBlock Text="汉化补丁" Style="{StaticResource TitleTextBlockStyle}" />
+                <TextBlock
+                    Text="从《未转变者中文社区》API 服务器实时获取最新可用的汉化补丁，一键下载并自动解压覆盖到游戏根目录。"
+                    Style="{StaticResource BodyTextBlockStyle}"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    TextWrapping="Wrap" />
+            </StackPanel>
+
+            <!-- Status Card -->
+            <Border
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="20">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="4">
+                        <TextBlock x:Name="InstallStatusTitle" Text="正在检测汉化状态..." Style="{StaticResource BodyStrongTextBlockStyle}" />
+                        <TextBlock x:Name="GamePathSubtitle" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <Button x:Name="GoSettingsButton" Content="配置路径" Visibility="Collapsed" Click="GoSettings_Click" />
+                        <Button x:Name="UninstallButton" Content="清除汉化并还原英文" Visibility="Collapsed" Click="Uninstall_Click" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Action Progress -->
+            <StackPanel x:Name="ActionProgressPanel" Orientation="Horizontal" Spacing="12" Visibility="Collapsed">
+                <ProgressRing IsActive="True" Width="20" Height="20" />
+                <TextBlock x:Name="ActionStatusText" VerticalAlignment="Center" />
+            </StackPanel>
+
+            <!-- Feedback InfoBar -->
+            <InfoBar x:Name="FeedbackInfoBar" IsOpen="False" IsClosable="True" />
+
+            <!-- Search & Refresh -->
+            <Grid ColumnSpacing="10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <AutoSuggestBox
+                    x:Name="SearchBox"
+                    PlaceholderText="搜索汉化补丁或作者..."
+                    QueryIcon="Find"
+                    TextChanged="SearchBox_TextChanged" />
+                <Button x:Name="RefreshButton" Grid.Column="1" Content="刷新列表" Click="Refresh_Click" />
+            </Grid>
+
+            <!-- Loading State -->
+            <StackPanel x:Name="LoadingPanel" HorizontalAlignment="Center" Spacing="12" Padding="0,32" Visibility="Collapsed">
+                <ProgressRing IsActive="True" Width="36" Height="36" />
+                <TextBlock Text="正在拉取最新汉化补丁列表..." Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            </StackPanel>
+
+            <!-- Empty State -->
+            <TextBlock
+                x:Name="EmptyText"
+                Text="没有找到匹配的汉化补丁"
+                HorizontalAlignment="Center"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Padding="0,32"
+                Visibility="Collapsed" />
+
+            <!-- Mod Cards -->
+            <ItemsRepeater x:Name="ModsRepeater">
+                <ItemsRepeater.Layout>
+                    <UniformGridLayout MinItemWidth="300" MinItemHeight="170" MinColumnSpacing="12" MinRowSpacing="12" ItemsStretch="Fill" />
+                </ItemsRepeater.Layout>
+                <ItemsRepeater.ItemTemplate>
+                    <DataTemplate x:DataType="models:LocalizationItem">
+                        <Border
+                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="16">
+                            <Grid RowSpacing="8">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <Grid ColumnSpacing="8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{x:Bind Title}" Style="{StaticResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" MaxLines="2" TextWrapping="Wrap" />
+                                    <Border Grid.Column="1" Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="4" Padding="6,2" VerticalAlignment="Top">
+                                        <TextBlock Text="{x:Bind Status}" Style="{StaticResource CaptionTextBlockStyle}" />
+                                    </Border>
+                                </Grid>
+
+                                <StackPanel Grid.Row="1" Spacing="2">
+                                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}">
+                                        <Run Text="作者：" /><Run Text="{x:Bind Author}" />
+                                    </TextBlock>
+                                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}">
+                                        <Run Text="大小：" /><Run Text="{x:Bind FileSize}" />
+                                    </TextBlock>
+                                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}">
+                                        <Run Text="更新：" /><Run Text="{x:Bind UpdatedTime}" />
+                                    </TextBlock>
+                                </StackPanel>
+
+                                <Button
+                                    Grid.Row="2"
+                                    Content="一键下载并安装"
+                                    Style="{StaticResource AccentButtonStyle}"
+                                    HorizontalAlignment="Stretch"
+                                    Tag="{x:Bind}"
+                                    Click="InstallMod_Click" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsRepeater.ItemTemplate>
+            </ItemsRepeater>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="UnturnedAssistant.WinUI.Pages.AiTranslationPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:pages="using:UnturnedAssistant.WinUI.Pages">
+
+    <ScrollViewer Padding="32,24">
+        <StackPanel Spacing="20" MaxWidth="1000" HorizontalAlignment="Stretch">
+
+            <!-- Page Header -->
+            <StackPanel Spacing="4">
+                <TextBlock Text="AI 翻译" Style="{StaticResource TitleTextBlockStyle}" />
+                <TextBlock
+                    Text="选择 Mod 目录，自动扫描缺少 Schinese.dat 的条目，通过 OpenAI 兼容模型生成简体中文翻译并写入游戏目录。"
+                    Style="{StaticResource BodyTextBlockStyle}"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    TextWrapping="Wrap" />
+            </StackPanel>
+
+            <!-- AI API Configuration -->
+            <Expander x:Name="ConfigExpander" Header="AI 接口配置" IsExpanded="True" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                <StackPanel Spacing="14">
+                    <TextBox
+                        x:Name="ApiUrlTextBox"
+                        Header="API Base URL"
+                        PlaceholderText="https://api.openai.com/v1"
+                        Description="支持任何 OpenAI 兼容接口（如 OpenAI、DeepSeek、Azure、Ollama 等）"
+                        TextChanged="ConfigField_Changed" />
+
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <PasswordBox
+                            x:Name="ApiKeyBox"
+                            Header="API Key"
+                            PlaceholderText="sk-..."
+                            PasswordChanged="ApiKeyBox_PasswordChanged" />
+
+                        <Grid Grid.Column="1" ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ComboBox
+                                x:Name="ModelComboBox"
+                                Header="模型名称"
+                                IsEditable="True"
+                                HorizontalAlignment="Stretch"
+                                PlaceholderText="gpt-4o-mini"
+                                TextSubmitted="ModelComboBox_TextSubmitted"
+                                SelectionChanged="ModelComboBox_SelectionChanged" />
+                            <Button
+                                x:Name="FetchModelsButton"
+                                Grid.Column="1"
+                                Content="拉取模型"
+                                VerticalAlignment="Bottom"
+                                Click="FetchModels_Click" />
+                        </Grid>
+                    </Grid>
+
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <Button x:Name="TestModelButton" Content="测试连通性" Click="TestModel_Click" />
+                        <TextBlock x:Name="ModelTestStatusText" VerticalAlignment="Center" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </StackPanel>
+            </Expander>
+
+            <!-- Folder Selection & Scan -->
+            <Border
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="20">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="选择 Mod 目录" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Button Content="选择文件夹" Style="{StaticResource AccentButtonStyle}" Click="PickFolder_Click" />
+                        <TextBox x:Name="ModPathTextBox" Grid.Column="1" IsReadOnly="True" PlaceholderText="尚未选择目录..." FontFamily="Consolas" />
+                        <Button x:Name="ScanButton" Grid.Column="2" Content="扫描缺失翻译" IsEnabled="False" Click="Scan_Click" />
+                    </Grid>
+                    <TextBlock
+                        Text="将递归扫描所选目录，找出包含 English.dat 但缺少 Schinese.dat 的所有子目录。"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+            </Border>
+
+            <InfoBar x:Name="FeedbackInfoBar" IsOpen="False" IsClosable="True" />
+
+            <!-- Batch Action & Progress -->
+            <StackPanel x:Name="BatchSection" Spacing="12" Visibility="Collapsed">
+                <Grid>
+                    <TextBlock x:Name="StatsText" Style="{StaticResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
+                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                        <Button x:Name="BatchTranslateButton" Content="一键批量翻译" Style="{StaticResource AccentButtonStyle}" Click="BatchTranslate_Click" />
+                        <Button x:Name="CancelBatchButton" Content="停止" Visibility="Collapsed" Click="CancelBatch_Click" />
+                    </StackPanel>
+                </Grid>
+
+                <ProgressBar x:Name="BatchProgressBar" Minimum="0" Maximum="100" Value="0" />
+
+                <ItemsRepeater x:Name="ItemsRepeater">
+                    <ItemsRepeater.ItemTemplate>
+                        <DataTemplate x:DataType="pages:AiTranslationRow">
+                            <Border
+                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1"
+                                CornerRadius="6"
+                                Padding="14,10"
+                                Margin="0,0,0,8">
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Spacing="2">
+                                        <TextBlock Text="{x:Bind DirName}" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                        <TextBlock Text="{x:Bind Summary}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="1" Text="{x:Bind StatusText, Mode=OneWay}" VerticalAlignment="Center" Style="{StaticResource CaptionTextBlockStyle}" />
+                                    <Button Grid.Column="2" Content="翻译" Tag="{x:Bind}" Click="TranslateSingle_Click" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsRepeater.ItemTemplate>
+                </ItemsRepeater>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Page>
