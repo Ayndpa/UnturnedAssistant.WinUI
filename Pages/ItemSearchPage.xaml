@@ -5,6 +5,218 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:models="using:UnturnedAssistant.WinUI.Models">
 
+    <Page.Resources>
+        <!-- Level 0: Compact List -->
+        <DataTemplate x:Key="CompactListItemTemplate" x:DataType="models:UnturnedItem">
+            <Grid Padding="6,4" ColumnSpacing="10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="26" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Border
+                    Grid.Column="0"
+                    Width="26"
+                    Height="26"
+                    CornerRadius="4"
+                    Background="{ThemeResource SubtleFillColorSecondaryBrush}">
+                    <Image Source="{x:Bind ThumbnailSource, Mode=OneWay}" Stretch="Uniform" Margin="2" />
+                </Border>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <TextBlock
+                        Text="{x:Bind PrimaryName}"
+                        FontSize="13"
+                        FontWeight="SemiBold"
+                        TextTrimming="CharacterEllipsis"
+                        VerticalAlignment="Center" />
+                    <TextBlock
+                        Text="{x:Bind SecondaryName}"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        TextTrimming="CharacterEllipsis"
+                        VerticalAlignment="Center" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <TextBlock
+                        Text="{x:Bind CategoryLabel}"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        VerticalAlignment="Center" />
+                    <Border Background="{x:Bind RarityBackgroundBrush}" CornerRadius="4" Padding="6,1">
+                        <TextBlock
+                            Text="{x:Bind IdBadge}"
+                            FontFamily="Consolas"
+                            FontWeight="SemiBold"
+                            Foreground="{x:Bind RarityBrush}"
+                            Style="{StaticResource CaptionTextBlockStyle}" />
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+
+        <!-- Level 1: Standard List -->
+        <DataTemplate x:Key="StandardListItemTemplate" x:DataType="models:UnturnedItem">
+            <Grid Padding="8,8" ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="48" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Border
+                    Grid.Column="0"
+                    Width="48"
+                    Height="48"
+                    CornerRadius="6"
+                    Background="{ThemeResource SubtleFillColorSecondaryBrush}">
+                    <Image Source="{x:Bind ThumbnailSource, Mode=OneWay}" Stretch="Uniform" Margin="3" />
+                </Border>
+
+                <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                    <TextBlock Text="{x:Bind PrimaryName}" Style="{StaticResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{x:Bind SecondaryName}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <Border Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="4" Padding="6,2">
+                        <TextBlock Text="{x:Bind CategoryLabel}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    </Border>
+                    <Border Background="{x:Bind RarityBackgroundBrush}" CornerRadius="4" Padding="6,2">
+                        <TextBlock Text="{x:Bind IdBadge}" FontFamily="Consolas" FontWeight="SemiBold" Foreground="{x:Bind RarityBrush}" Style="{StaticResource CaptionTextBlockStyle}" />
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+
+        <!-- Level 2: Medium Tile -->
+        <DataTemplate x:Key="MediumTileItemTemplate" x:DataType="models:UnturnedItem">
+            <Border
+                Width="226"
+                Height="76"
+                Margin="4"
+                Padding="10,8"
+                CornerRadius="8"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1">
+                <Grid ColumnSpacing="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="54" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border
+                        Grid.Column="0"
+                        Width="54"
+                        Height="54"
+                        CornerRadius="6"
+                        Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                        VerticalAlignment="Center">
+                        <Image Source="{x:Bind ThumbnailSource, Mode=OneWay}" Stretch="Uniform" Margin="3" />
+                    </Border>
+
+                    <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                        <TextBlock
+                            Text="{x:Bind PrimaryName}"
+                            Style="{StaticResource BodyStrongTextBlockStyle}"
+                            FontSize="13"
+                            TextTrimming="CharacterEllipsis" />
+                        <TextBlock
+                            Text="{x:Bind SecondaryName}"
+                            Style="{StaticResource CaptionTextBlockStyle}"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            TextTrimming="CharacterEllipsis" />
+                        <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,1,0,0">
+                            <Border Background="{x:Bind RarityBackgroundBrush}" CornerRadius="4" Padding="5,1">
+                                <TextBlock
+                                    Text="{x:Bind IdBadge}"
+                                    FontFamily="Consolas"
+                                    FontWeight="SemiBold"
+                                    FontSize="11"
+                                    Foreground="{x:Bind RarityBrush}" />
+                            </Border>
+                            <TextBlock
+                                Text="{x:Bind CategoryLabel}"
+                                FontSize="11"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                TextTrimming="CharacterEllipsis"
+                                VerticalAlignment="Center" />
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <!-- Level 3: Large Icon Card -->
+        <DataTemplate x:Key="LargeCardItemTemplate" x:DataType="models:UnturnedItem">
+            <Border
+                Width="156"
+                Height="192"
+                Margin="4"
+                CornerRadius="8"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="118" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Top Showcase Thumbnail Area -->
+                    <Border
+                        Grid.Row="0"
+                        Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                        CornerRadius="7,7,0,0">
+                        <Grid>
+                            <Image
+                                Source="{x:Bind ThumbnailSource, Mode=OneWay}"
+                                Width="92"
+                                Height="92"
+                                Stretch="Uniform"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center" />
+                            <Border
+                                Background="{x:Bind RarityBackgroundBrush}"
+                                CornerRadius="4"
+                                Padding="6,2"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Top"
+                                Margin="0,6,6,0">
+                                <TextBlock
+                                    Text="{x:Bind IdBadge}"
+                                    FontFamily="Consolas"
+                                    FontWeight="SemiBold"
+                                    FontSize="11"
+                                    Foreground="{x:Bind RarityBrush}" />
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <!-- Bottom Title & Meta -->
+                    <StackPanel Grid.Row="1" Padding="10,8" Spacing="4" VerticalAlignment="Center">
+                        <TextBlock
+                            Text="{x:Bind PrimaryName}"
+                            Style="{StaticResource BodyStrongTextBlockStyle}"
+                            FontSize="13"
+                            TextTrimming="CharacterEllipsis" />
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <Ellipse Width="7" Height="7" Fill="{x:Bind RarityBrush}" VerticalAlignment="Center" />
+                            <TextBlock
+                                Text="{x:Bind CategoryLabel}"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </Page.Resources>
+
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" MinWidth="420" />
@@ -27,13 +239,50 @@
                     <TextBlock Text="物品百科" Style="{StaticResource TitleTextBlockStyle}" />
                     <TextBlock x:Name="ItemCountSubtitle" Text="正在加载本地索引..." Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                 </StackPanel>
-                <ToggleButton
-                    x:Name="IndexManagementToggle"
-                    Content="索引管理"
-                    HorizontalAlignment="Right"
-                    VerticalAlignment="Center"
-                    Checked="IndexManagementToggle_Changed"
-                    Unchecked="IndexManagementToggle_Changed" />
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <DropDownButton
+                        x:Name="ViewModeButton"
+                        ToolTipService.ToolTip="切换视图样式（也可在列表上按住 Ctrl + 滚轮缩放）">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon x:Name="ViewModeIcon" Glyph="&#xE8FD;" FontSize="13" />
+                            <TextBlock x:Name="ViewModeLabel" Text="标准列表" FontSize="13" />
+                        </StackPanel>
+                        <DropDownButton.Flyout>
+                            <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                <MenuFlyoutItem Text="紧凑列表" Tag="0" Click="ViewModeMenuItem_Click">
+                                    <MenuFlyoutItem.Icon>
+                                        <FontIcon Glyph="&#xE700;" />
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutItem Text="标准列表" Tag="1" Click="ViewModeMenuItem_Click">
+                                    <MenuFlyoutItem.Icon>
+                                        <FontIcon Glyph="&#xE8FD;" />
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutItem Text="中等图块" Tag="2" Click="ViewModeMenuItem_Click">
+                                    <MenuFlyoutItem.Icon>
+                                        <FontIcon Glyph="&#xECA5;" />
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutItem Text="大图标卡片" Tag="3" Click="ViewModeMenuItem_Click">
+                                    <MenuFlyoutItem.Icon>
+                                        <FontIcon Glyph="&#xF0E2;" />
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                            </MenuFlyout>
+                        </DropDownButton.Flyout>
+                    </DropDownButton>
+
+                    <ToggleButton
+                        x:Name="IndexManagementToggle"
+                        Checked="IndexManagementToggle_Changed"
+                        Unchecked="IndexManagementToggle_Changed">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon Glyph="&#xE9D5;" FontSize="13" />
+                            <TextBlock Text="索引管理" />
+                        </StackPanel>
+                    </ToggleButton>
+                </StackPanel>
             </Grid>
 
             <!-- Feedback / Copy Toast -->
@@ -58,7 +307,13 @@
             </Grid>
 
             <!-- Category SelectorBar (Native WinUI 3) -->
-            <ScrollViewer Grid.Row="3" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+            <ScrollViewer
+                x:Name="CategoryScrollViewer"
+                Grid.Row="3"
+                HorizontalScrollMode="Enabled"
+                HorizontalScrollBarVisibility="Auto"
+                VerticalScrollMode="Disabled"
+                VerticalScrollBarVisibility="Disabled">
                 <SelectorBar x:Name="CategorySelectorBar" SelectionChanged="CategorySelectorBar_SelectionChanged">
                     <SelectorBarItem Text="全部" Tag="all" IsSelected="True" />
                     <SelectorBarItem Text="武器" Tag="weapons" />
@@ -71,53 +326,47 @@
                 </SelectorBar>
             </ScrollViewer>
 
-            <!-- Item List & Empty/Loading States -->
-            <Grid Grid.Row="4">
+            <!-- Item List / Grid & Empty/Loading States -->
+            <Grid x:Name="ItemsViewportGrid" Grid.Row="4">
                 <ListView
                     x:Name="ItemsListView"
                     SelectionMode="Single"
+                    ItemTemplate="{StaticResource StandardListItemTemplate}"
                     ContainerContentChanging="ItemsListView_ContainerContentChanging"
-                    SelectionChanged="ItemsListView_SelectionChanged">
-                    <ListView.ItemTemplate>
-                        <DataTemplate x:DataType="models:UnturnedItem">
-                            <Grid Padding="8,8" ColumnSpacing="12">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="4" />
-                                    <ColumnDefinition Width="48" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
+                    SelectionChanged="ItemsView_SelectionChanged" />
 
-                                <!-- Rarity Accent Stripe -->
-                                <Border Grid.Column="0" Background="{x:Bind RarityBrush}" CornerRadius="2" />
+                <GridView
+                    x:Name="ItemsGridView"
+                    SelectionMode="Single"
+                    Visibility="Collapsed"
+                    ItemTemplate="{StaticResource MediumTileItemTemplate}"
+                    ContainerContentChanging="ItemsListView_ContainerContentChanging"
+                    SelectionChanged="ItemsView_SelectionChanged">
+                    <GridView.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <ItemsWrapGrid Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </GridView.ItemsPanel>
+                </GridView>
 
-                                <!-- Rendered Game-Style Icon Thumbnail -->
-                                <Border
-                                    Grid.Column="1"
-                                    Width="48"
-                                    Height="48"
-                                    CornerRadius="6"
-                                    Background="{ThemeResource SubtleFillColorSecondaryBrush}">
-                                    <Image Source="{x:Bind ThumbnailSource, Mode=OneWay}" Stretch="Uniform" Margin="3" />
-                                </Border>
-
-                                <StackPanel Grid.Column="2" Spacing="2" VerticalAlignment="Center">
-                                    <TextBlock Text="{x:Bind PrimaryName}" Style="{StaticResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" />
-                                    <TextBlock Text="{x:Bind SecondaryName}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
-                                </StackPanel>
-
-                                <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                                    <Border Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="4" Padding="6,2">
-                                        <TextBlock Text="{x:Bind CategoryLabel}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                    </Border>
-                                    <Border Background="{x:Bind RarityBackgroundBrush}" CornerRadius="4" Padding="6,2">
-                                        <TextBlock Text="{x:Bind IdBadge}" FontFamily="Consolas" FontWeight="SemiBold" Foreground="{x:Bind RarityBrush}" Style="{StaticResource CaptionTextBlockStyle}" />
-                                    </Border>
-                                </StackPanel>
-                            </Grid>
-                        </DataTemplate>
-                    </ListView.ItemTemplate>
-                </ListView>
+                <!-- Floating Zoom Level Indicator -->
+                <Border
+                    x:Name="ZoomToastBorder"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Bottom"
+                    Margin="0,0,0,16"
+                    Padding="14,7"
+                    CornerRadius="16"
+                    Background="{ThemeResource AcrylicBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource SurfaceStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    IsHitTestVisible="False"
+                    Visibility="Collapsed">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon x:Name="ZoomToastIcon" Glyph="&#xE8FD;" FontSize="13" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                        <TextBlock x:Name="ZoomToastText" Style="{StaticResource CaptionTextBlockStyle}" FontWeight="SemiBold" />
+                    </StackPanel>
+                </Border>
 
                 <StackPanel x:Name="EmptyStatePanel" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12" Visibility="Collapsed">
                     <FontIcon Glyph="&#xE8F1;" FontSize="40" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
@@ -126,7 +375,7 @@
                 </StackPanel>
 
                 <StackPanel x:Name="LoadingStatePanel" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12" Visibility="Collapsed">
-                    <ProgressRing IsActive="True" Width="36" Height="36" />
+                    <ProgressRing x:Name="ListLoadingRing" IsActive="False" Width="36" Height="36" />
                     <TextBlock Text="正在加载物品索引..." Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                 </StackPanel>
             </Grid>
@@ -141,8 +390,66 @@
 
             <Grid>
                 <!-- MODE A: ITEM DETAIL PANE -->
-                <ScrollViewer x:Name="DetailPaneScroll" Padding="20">
-                    <StackPanel Spacing="16">
+                <Grid x:Name="DetailPaneContainer" PointerPressed="DetailPaneContainer_PointerPressed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Sticky Back / Forward History Bar -->
+                    <Border
+                        Grid.Row="0"
+                        Padding="16,10,16,8"
+                        BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                        BorderThickness="0,0,0,1">
+                        <Grid ColumnSpacing="6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <Button
+                                x:Name="DetailBackButton"
+                                Grid.Column="0"
+                                Width="32"
+                                Height="28"
+                                Padding="0"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                IsEnabled="False"
+                                ToolTipService.ToolTip="后退"
+                                Click="DetailBack_Click">
+                                <FontIcon Glyph="&#xE72B;" FontSize="13" />
+                            </Button>
+
+                            <Button
+                                x:Name="DetailForwardButton"
+                                Grid.Column="1"
+                                Width="32"
+                                Height="28"
+                                Padding="0"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                IsEnabled="False"
+                                ToolTipService.ToolTip="前进"
+                                Click="DetailForward_Click">
+                                <FontIcon Glyph="&#xE72A;" FontSize="13" />
+                            </Button>
+
+                            <TextBlock
+                                x:Name="DetailHistoryHintText"
+                                Grid.Column="2"
+                                Text="物品详情"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+
+                    <ScrollViewer x:Name="DetailPaneScroll" Grid.Row="1" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Padding="20,16,20,20" Spacing="16">
                         <StackPanel x:Name="NoSelectionPanel" Spacing="8" HorizontalAlignment="Center" Padding="0,80" Visibility="Visible">
                             <FontIcon Glyph="&#xE946;" FontSize="36" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             <TextBlock Text="请在左侧选择一个物品查看详情" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
@@ -151,7 +458,6 @@
                         <StackPanel x:Name="DetailContentPanel" Spacing="16" Visibility="Collapsed">
                             <!-- Title & Badges -->
                             <StackPanel Spacing="4">
-                                <TextBlock Text="物品详情" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                 <TextBlock x:Name="DetailPrimaryName" Style="{StaticResource SubtitleTextBlockStyle}" TextWrapping="Wrap" />
                                 <TextBlock x:Name="DetailSecondaryName" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
 
@@ -180,94 +486,169 @@
                                 Visibility="Visible">
                                 <Grid>
                                     <Image x:Name="DetailItemImage" Stretch="Uniform" Margin="4" />
-                                    <ProgressRing x:Name="ModelLoadingRing" IsActive="True" Width="28" Height="28" Visibility="Collapsed" />
+                                    <ProgressRing x:Name="ModelLoadingRing" IsActive="False" Width="28" Height="28" Visibility="Collapsed" />
                                     <TextBlock
                                         x:Name="ModelEmptyHint"
-                                        Text="未找到对应 3D 模型"
+                                        Text="无 3D 模型"
                                         HorizontalAlignment="Center"
                                         VerticalAlignment="Center"
                                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                         Style="{StaticResource CaptionTextBlockStyle}"
                                         Visibility="Collapsed" />
-                                    <TextBlock
-                                        Text="Direct3D 11 · 拖拽旋转 / 滚轮缩放"
-                                        HorizontalAlignment="Left"
-                                        VerticalAlignment="Bottom"
-                                        Margin="10,0,0,8"
-                                        Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-                                        Style="{StaticResource CaptionTextBlockStyle}" />
                                     <Button
-                                        Content="重置视角"
                                         HorizontalAlignment="Right"
                                         VerticalAlignment="Bottom"
                                         Margin="0,0,8,6"
                                         Padding="8,4"
                                         FontSize="11"
-                                        Click="ResetCamera_Click" />
+                                        Click="ResetCamera_Click">
+                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                            <FontIcon Glyph="&#xE72C;" FontSize="11" />
+                                            <TextBlock Text="重置视角" />
+                                        </StackPanel>
+                                    </Button>
                                 </Grid>
                             </Border>
 
-                            <!-- Command Template & Copy -->
-                            <StackPanel Spacing="8">
-                                <TextBlock Text="物品 ID &amp; 指令模板" Style="{StaticResource BodyStrongTextBlockStyle}" />
-                                <Grid ColumnSpacing="8">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock
-                                        x:Name="DetailIdText"
-                                        Style="{StaticResource TitleTextBlockStyle}"
-                                        Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                                        VerticalAlignment="Center" />
-                                    <ComboBox
-                                        x:Name="CommandTemplateComboBox"
-                                        Grid.Column="1"
-                                        IsEditable="True"
-                                        HorizontalAlignment="Stretch"
-                                        VerticalAlignment="Center"
-                                        SelectionChanged="CommandTemplateComboBox_SelectionChanged"
-                                        TextSubmitted="CommandTemplateComboBox_TextSubmitted" />
-                                    <Button
-                                        Grid.Column="2"
-                                        Style="{StaticResource AccentButtonStyle}"
-                                        ToolTipService.ToolTip="按模板复制指令"
-                                        Click="CopyCommand_Click">
-                                        <FontIcon Glyph="&#xE8C8;" FontSize="14" />
-                                    </Button>
-                                </Grid>
-                                <TextBlock Text="提示：使用 &lt;id&gt; 代表当前物品 ID" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                            </StackPanel>
+                            <!-- Item ID & Quick Command Card -->
+                            <Border
+                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="14,12">
+                                <StackPanel Spacing="10">
+                                    <!-- Row 1: Item ID + Copy ID -->
+                                    <Grid ColumnSpacing="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                            <TextBlock
+                                                Text="物品 ID"
+                                                Style="{StaticResource CaptionTextBlockStyle}"
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                VerticalAlignment="Center" />
+                                            <Border
+                                                Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                                                CornerRadius="4"
+                                                Padding="8,2"
+                                                VerticalAlignment="Center">
+                                                <TextBlock
+                                                    x:Name="DetailIdText"
+                                                    FontFamily="Consolas"
+                                                    FontSize="14"
+                                                    FontWeight="SemiBold"
+                                                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                                    IsTextSelectionEnabled="True" />
+                                            </Border>
+                                        </StackPanel>
+                                        <Button
+                                            Grid.Column="1"
+                                            Padding="10,4"
+                                            FontSize="12"
+                                            Click="CopyId_Click">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <FontIcon Glyph="&#xE8C8;" FontSize="12" />
+                                                <TextBlock Text="复制 ID" />
+                                            </StackPanel>
+                                        </Button>
+                                    </Grid>
+
+                                    <Rectangle Height="1" Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
+
+                                    <!-- Row 2: Live Generated Command Preview + Copy Button -->
+                                    <Grid ColumnSpacing="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border
+                                            Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                                            BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="4"
+                                            Padding="10,6"
+                                            VerticalAlignment="Center">
+                                            <TextBlock
+                                                x:Name="CommandPreviewText"
+                                                FontFamily="Consolas"
+                                                FontSize="13"
+                                                TextTrimming="CharacterEllipsis"
+                                                IsTextSelectionEnabled="True"
+                                                VerticalAlignment="Center" />
+                                        </Border>
+                                        <Button
+                                            Grid.Column="1"
+                                            Style="{StaticResource AccentButtonStyle}"
+                                            Padding="12,6"
+                                            Click="CopyCommand_Click">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <FontIcon Glyph="&#xE8C8;" FontSize="12" />
+                                                <TextBlock Text="复制指令" FontSize="12" />
+                                            </StackPanel>
+                                        </Button>
+                                    </Grid>
+
+                                    <!-- Row 3: Template Selector -->
+                                    <Grid ColumnSpacing="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock
+                                            Text="指令模板"
+                                            Style="{StaticResource CaptionTextBlockStyle}"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            VerticalAlignment="Center" />
+                                        <ComboBox
+                                            x:Name="CommandTemplateComboBox"
+                                            Grid.Column="1"
+                                            IsEditable="True"
+                                            PlaceholderText="/give &lt;id&gt;"
+                                            HorizontalAlignment="Stretch"
+                                            SelectionChanged="CommandTemplateComboBox_SelectionChanged"
+                                            TextSubmitted="CommandTemplateComboBox_TextSubmitted" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
 
                             <!-- Description -->
-                            <StackPanel Spacing="4">
-                                <TextBlock Text="物品描述" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <StackPanel Spacing="6">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <FontIcon Glyph="&#xE8A5;" FontSize="14" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Text="物品描述" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                </StackPanel>
                                 <TextBlock x:Name="DetailDescriptionText" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
                             </StackPanel>
 
                             <!-- Blueprints (Crafting Recipes) -->
                             <StackPanel Spacing="8">
-                                <TextBlock Text="合成配方 (如何制作)" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <FontIcon Glyph="&#xE90F;" FontSize="14" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Text="合成配方" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                </StackPanel>
                                 <StackPanel x:Name="BlueprintsContainer" Spacing="10" />
                             </StackPanel>
 
                             <!-- Downstream Usages -->
                             <StackPanel Spacing="8">
-                                <TextBlock Text="物品用途 (可合成什么)" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <FontIcon Glyph="&#xE8AB;" FontSize="14" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Text="物品用途" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                </StackPanel>
                                 <StackPanel x:Name="UsagesContainer" Spacing="6" />
                             </StackPanel>
                         </StackPanel>
                     </StackPanel>
-                </ScrollViewer>
+                    </ScrollViewer>
+                </Grid>
 
                 <!-- MODE B: INDEX MANAGEMENT PANE -->
-                <ScrollViewer x:Name="IndexManagementScroll" Padding="20" Visibility="Collapsed">
-                    <StackPanel Spacing="16">
-                        <StackPanel Spacing="2">
-                            <TextBlock Text="数据管理" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                            <TextBlock Text="索引数据管理" Style="{StaticResource SubtitleTextBlockStyle}" />
-                        </StackPanel>
+                <ScrollViewer x:Name="IndexManagementScroll" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+                    <StackPanel Padding="20" Spacing="16">
+                        <TextBlock Text="索引数据管理" Style="{StaticResource SubtitleTextBlockStyle}" />
 
                         <!-- Local Status -->
                         <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="6" Padding="12">
@@ -277,35 +658,41 @@
                             </StackPanel>
                         </Border>
 
-                        <!-- Cloud Sync Status -->
-                        <Border x:Name="CloudSyncCard" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Visibility="Collapsed">
-                            <StackPanel Spacing="4">
-                                <TextBlock x:Name="CloudSyncTitle" Text="云端同步" Style="{StaticResource BodyStrongTextBlockStyle}" />
-                                <TextBlock x:Name="CloudSyncMessageText" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
-                            </StackPanel>
-                        </Border>
-
                         <!-- Extra Paths -->
                         <StackPanel Spacing="8">
-                            <TextBlock Text="创意工坊与自定义扫描目录" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <FontIcon Glyph="&#xE8B7;" FontSize="14" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" VerticalAlignment="Center" />
+                                <TextBlock Text="创意工坊与自定义扫描目录" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            </StackPanel>
                             <StackPanel x:Name="ExtraPathsListPanel" Spacing="6" />
-                            <Button Content="添加扫描目录" Click="AddExtraPath_Click" HorizontalAlignment="Stretch" />
+                            <Button Click="AddExtraPath_Click" HorizontalAlignment="Stretch">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <FontIcon Glyph="&#xE8F4;" FontSize="13" />
+                                    <TextBlock Text="添加扫描目录" />
+                                </StackPanel>
+                            </Button>
                         </StackPanel>
 
-                        <!-- Native Direct3D 11 Model Rendering Info -->
+                        <!-- 3D Model Cache -->
                         <StackPanel Spacing="8">
-                            <TextBlock Text="Windows 原生 3D 模型渲染" Style="{StaticResource BodyStrongTextBlockStyle}" />
-                            <TextBlock
-                                Text="直接读取 Unturned MasterBundle 3D 网格，并通过 Windows Direct3D 11 实时渲染物品模型，无需启动游戏导出图片。"
-                                Style="{StaticResource CaptionTextBlockStyle}"
-                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                TextWrapping="Wrap" />
-                            <Button Content="清除 3D 模型内存缓存" HorizontalAlignment="Stretch" Click="ClearModelCache_Click" />
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <FontIcon Glyph="&#xE7B8;" FontSize="14" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" VerticalAlignment="Center" />
+                                <TextBlock Text="3D 模型缓存" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            </StackPanel>
+                            <Button HorizontalAlignment="Stretch" Click="ClearModelCache_Click">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <FontIcon Glyph="&#xE74D;" FontSize="13" />
+                                    <TextBlock Text="清除 3D 模型内存缓存" />
+                                </StackPanel>
+                            </Button>
                         </StackPanel>
 
                         <!-- Category Breakdown -->
                         <StackPanel Spacing="6">
-                            <TextBlock Text="数据分类统计" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <FontIcon Glyph="&#xE9D9;" FontSize="14" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" VerticalAlignment="Center" />
+                                <TextBlock Text="数据分类统计" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            </StackPanel>
                             <StackPanel x:Name="CategoryStatsPanel" Spacing="4" />
                         </StackPanel>
 
@@ -317,8 +704,18 @@
 
                         <!-- Actions -->
                         <StackPanel Spacing="8">
-                            <Button x:Name="RebuildIndexButton" Content="重新扫描并重建索引" Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Stretch" Click="RebuildIndex_Click" />
-                            <Button Content="前往系统设置修改路径" HorizontalAlignment="Stretch" Click="GoSettings_Click" />
+                            <Button x:Name="RebuildIndexButton" Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Stretch" Click="RebuildIndex_Click">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <FontIcon Glyph="&#xE72C;" FontSize="13" />
+                                    <TextBlock Text="重新扫描并重建索引" />
+                                </StackPanel>
+                            </Button>
+                            <Button HorizontalAlignment="Stretch" Click="GoSettings_Click">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <FontIcon Glyph="&#xE713;" FontSize="13" />
+                                    <TextBlock Text="前往系统设置修改路径" />
+                                </StackPanel>
+                            </Button>
                         </StackPanel>
                     </StackPanel>
                 </ScrollViewer>

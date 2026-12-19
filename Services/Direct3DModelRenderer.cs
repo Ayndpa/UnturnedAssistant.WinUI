@@ -380,10 +380,11 @@ public sealed class Direct3DModelRenderer : IDisposable
 
             var ctx = _context!;
 
-            // Align model to Unturned's in-game Icon camera orientation (+Z forward, +Y up)
+            // Align model to Unturned's in-game Icon camera orientation (+Z forward, +Y up).
+            // For models without an Icon camera (e.g. vehicles facing +Z), rotate to an elevated front-3/4 view.
             var alignRot = model.HasIconCamera
                 ? Matrix4x4.CreateLookAtLeftHanded(Vector3.Zero, model.IconForward, model.IconUp)
-                : Matrix4x4.CreateRotationY(0.65f) * Matrix4x4.CreateRotationX(0.30f);
+                : Matrix4x4.CreateRotationY(MathF.PI - 0.65f) * Matrix4x4.CreateRotationX(-0.38f);
 
             var userRot = Matrix4x4.CreateRotationY(yawRadians) * Matrix4x4.CreateRotationX(pitchRadians);
             var rotMat = alignRot * userRot;

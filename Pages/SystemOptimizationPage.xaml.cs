@@ -24,6 +24,7 @@ public sealed partial class SystemOptimizationPage : Page
 
     private async Task LoadImeStatusAsync()
     {
+        ImeLoadingRing.IsActive = true;
         ImeLoadingRing.Visibility = Visibility.Visible;
         try
         {
@@ -40,6 +41,7 @@ public sealed partial class SystemOptimizationPage : Page
         }
         finally
         {
+            ImeLoadingRing.IsActive = false;
             ImeLoadingRing.Visibility = Visibility.Collapsed;
         }
     }
@@ -76,7 +78,7 @@ public sealed partial class SystemOptimizationPage : Page
     private async void RestartIme_Click(object sender, RoutedEventArgs e)
     {
         RestartImeButton.IsEnabled = false;
-        RestartImeButton.Content = "正在刷新输入法服务...";
+        RestartImeButtonText.Text = "正在刷新输入法服务...";
         try
         {
             await App.SystemOptimization.RestartImeAsync();
@@ -90,7 +92,7 @@ public sealed partial class SystemOptimizationPage : Page
         finally
         {
             RestartImeButton.IsEnabled = true;
-            RestartImeButton.Content = "一键刷新输入法服务 (推荐)";
+            RestartImeButtonText.Text = "一键刷新输入法服务 (推荐)";
         }
     }
 
@@ -108,6 +110,7 @@ public sealed partial class SystemOptimizationPage : Page
 
     private async Task LoadPageFileStatusAsync()
     {
+        PfLoadingRing.IsActive = true;
         PfLoadingRing.Visibility = Visibility.Visible;
         try
         {
@@ -126,7 +129,7 @@ public sealed partial class SystemOptimizationPage : Page
             DisksRepeater.ItemsSource = _pfStatus.Disks;
 
             var recommended = _pfStatus.Disks.FirstOrDefault(d => d.IsRecommended);
-            SetCustomPfButton.Content = $"一键调整至 {recommended?.DeviceId ?? "最空磁盘"} (8 GB 固定)";
+            SetCustomPfButtonText.Text = $"一键调整至 {recommended?.DeviceId ?? "最空磁盘"} (8 GB 固定)";
             SetAutoPfButton.IsEnabled = !_pfStatus.AutomaticManaged;
         }
         catch (Exception ex)
@@ -135,6 +138,7 @@ public sealed partial class SystemOptimizationPage : Page
         }
         finally
         {
+            PfLoadingRing.IsActive = false;
             PfLoadingRing.Visibility = Visibility.Collapsed;
         }
     }

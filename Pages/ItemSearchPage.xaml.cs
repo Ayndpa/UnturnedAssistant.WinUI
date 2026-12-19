@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices.WindowsRuntime;
 using System.Text.RegularExpressions;
+using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
@@ -10,17 +11,39 @@ using UnturnedAssistant.WinUI.Models;
 using UnturnedAssistant.WinUI.Services;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.Foundation;
+using Windows.System;
+using Windows.UI.Core;
 
 namespace UnturnedAssistant.WinUI.Pages;
 
 public sealed partial class ItemSearchPage : Page
 {
     private List<UnturnedItem> _allItems = [];
+    private List<UnturnedItem> _filteredItems = [];
     private Dictionary<string, UnturnedItem> _itemLookup = new(StringComparer.OrdinalIgnoreCase);
     private string _selectedCategory = "all";
     private string _selectedWorkshop = "all";
     private UnturnedItem? _selectedItem;
+    private readonly List<UnturnedItem> _detailHistory = [];
+    private int _detailHistoryIndex = -1;
     private bool _initializing = true;
+    private bool _syncingSelection;
+    private double _categoryScrollTarget;
+    private DateTime _lastCategoryWheelUtc;
+
+    // Item List Zoom View State (0=Compact, 1=Standard, 2=MediumTile, 3=LargeCard)
+    private int _zoomLevel = 1;
+    private DateTime _lastZoomWheelUtc;
+    private CancellationTokenSource? _zoomToastCts;
+    private static readonly (string Name, string Glyph)[] ZoomLevels =
+    [
+        ("紧凑列表", "\uE700"),
+        ("标准列表", "\uE8FD"),
+        ("中等图块", "\uECA5"),
+        ("大图标卡片", "\uF0E2"),
+    ];
+
+    private ListViewBase ActiveItemsView => _zoomLevel >= 2 ? ItemsGridView : ItemsListView;
 
     // 3D Direct3D 11 Viewport State
     private ExtractedModel? _currentModel;
@@ -49,19 +72,58 @@ public sealed partial class ItemSearchPage : Page
         CommandTemplateComboBox.ItemsSource = App.Settings.Current.CommandHistory;
         CommandTemplateComboBox.Text = App.Settings.Current.CommandTemplate;
 
+        CategoryScrollViewer.AddHandler(
+            UIElement.PointerWheelChangedEvent,
+            new PointerEventHandler(CategoryScrollViewer_PointerWheelChanged),
+            handledEventsToo: true);
+
+        ItemsViewportGrid.AddHandler(
+            UIElement.PointerWheelChangedEvent,
+            new PointerEventHandler(ItemsViewportGrid_PointerWheelChanged),
+            handledEventsToo: true);
+
         _initializing = false;
         Loaded += async (_, _) => await InitializeDataAsync();
         Unloaded += (_, _) =>
         {
             _modelLoadCts?.Cancel();
+            _zoomToastCts?.Cancel();
             App.ModelRenderer.ReleaseModelResources();
             App.ModelExtractor.UnloadIdleBundles();
         };
     }
 
+    private void CategoryScrollViewer_PointerWheelChanged(object sender, PointerRoutedEventArgs e)
+    {
+        if (CategoryScrollViewer.ScrollableWidth <= 0)
+            return;
+
+        var props = e.GetCurrentPoint(CategoryScrollViewer).Properties;
+        if (props.IsHorizontalMouseWheel)
+            return;
+
+        int delta = props.MouseWheelDelta;
+        if (delta == 0)
+            return;
+
+        var now = DateTime.UtcNow;
+        if (now - _lastCategoryWheelUtc > TimeSpan.FromMilliseconds(250))
+            _categoryScrollTarget = CategoryScrollViewer.HorizontalOffset;
+        _lastCategoryWheelUtc = now;
+
+        _categoryScrollTarget = Math.Clamp(
+            _categoryScrollTarget - delta * 0.8,
+            0,
+            CategoryScrollViewer.ScrollableWidth);
+
+        CategoryScrollViewer.ChangeView(_categoryScrollTarget, null, null, disableAnimation: false);
+        e.Handled = true;
+    }
+
     private async Task InitializeDataAsync()
     {
         LoadingStatePanel.Visibility = Visibility.Visible;
+        ListLoadingRing.IsActive = true;
         EmptyStatePanel.Visibility = Visibility.Collapsed;
 
         RefreshExtraPathsUI();
@@ -70,64 +132,15 @@ public sealed partial class ItemSearchPage : Page
         if (cached is { Count: > 0 })
         {
             SetItems(cached);
-            LoadingStatePanel.Visibility = Visibility.Collapsed;
-            _ = TryBackgroundCloudSyncAsync(cached);
-            return;
         }
-
-        // Try loading from cloud if no local cache
-        SetCloudStatus("正在从云端加载物品索引...", visible: true);
-        try
+        else
         {
-            var cloudItems = await App.CloudSync.LoadCloudIndexAsync("Chinese");
-            if (cloudItems.Count > 0)
-            {
-                App.ItemIndex.SaveCachedIndex(cloudItems);
-                SetItems(cloudItems);
-                SetCloudStatus($"已从云端加载 {cloudItems.Count} 条物品数据。", visible: true);
-            }
-            else
-            {
-                SetCloudStatus("云端数据库为空，请先重建本地索引。", visible: true);
-                EmptyStatePanel.Visibility = Visibility.Visible;
-            }
-        }
-        catch (Exception ex)
-        {
-            SetCloudStatus(ex.Message, visible: true);
             EmptyStatePanel.Visibility = Visibility.Visible;
         }
-        finally
-        {
-            LoadingStatePanel.Visibility = Visibility.Collapsed;
-            UpdateIndexManagementStats();
-        }
-    }
 
-    private async Task TryBackgroundCloudSyncAsync(List<UnturnedItem> items)
-    {
-        if (App.Settings.Current.CloudLastSyncItemCount == items.Count)
-            return;
-
-        SetCloudStatus("正在同步本地数据到云端...", visible: true);
-        try
-        {
-            var progress = new Progress<IndexingProgress>(p => SetCloudStatus(p.Message, visible: true));
-            var result = await App.CloudSync.SyncLocalToCloudAsync(items, "Chinese", progress);
-            App.Settings.Current.CloudLastSyncItemCount = items.Count;
-            App.Settings.Save();
-            SetCloudStatus($"云同步完成：上传/更新 {result.Uploaded} 条，跳过 {result.Skipped} 条。", visible: true);
-        }
-        catch (Exception ex)
-        {
-            SetCloudStatus(ex.Message, visible: true);
-        }
-    }
-
-    private void SetCloudStatus(string msg, bool visible)
-    {
-        CloudSyncCard.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
-        CloudSyncMessageText.Text = msg;
+        ListLoadingRing.IsActive = false;
+        LoadingStatePanel.Visibility = Visibility.Collapsed;
+        UpdateIndexManagementStats();
     }
 
     private void SetItems(List<UnturnedItem> items)
@@ -140,7 +153,7 @@ public sealed partial class ItemSearchPage : Page
 
         if (_allItems.Count > 0 && _selectedItem is null)
         {
-            ItemsListView.SelectedIndex = 0;
+            ActiveItemsView.SelectedIndex = 0;
         }
     }
 
@@ -202,7 +215,8 @@ public sealed partial class ItemSearchPage : Page
                 || item.Description.Contains(q, StringComparison.OrdinalIgnoreCase);
         }).ToList();
 
-        ItemsListView.ItemsSource = filtered;
+        _filteredItems = filtered;
+        ActiveItemsView.ItemsSource = _filteredItems;
         ItemCountSubtitle.Text = $"共收录 {_allItems.Count} 条 · 当前显示 {filtered.Count} 条";
         EmptyStatePanel.Visibility = filtered.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         EmptyStateText.Text = _allItems.Count == 0
@@ -240,7 +254,7 @@ public sealed partial class ItemSearchPage : Page
         var existing = App.IconThumbnails.TryGetExistingIconPath(item);
         if (existing is not null)
         {
-            item.ThumbnailSource = new BitmapImage(new Uri(existing)) { DecodePixelWidth = 96 };
+            item.ThumbnailSource = new BitmapImage(new Uri(existing)) { DecodePixelWidth = 128 };
             return;
         }
 
@@ -256,30 +270,178 @@ public sealed partial class ItemSearchPage : Page
             {
                 try
                 {
-                    item.ThumbnailSource = new BitmapImage(new Uri(path)) { DecodePixelWidth = 96 };
+                    item.ThumbnailSource = new BitmapImage(new Uri(path)) { DecodePixelWidth = 128 };
                 }
                 catch { }
             });
         }
     }
 
-    private void ItemsListView_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    private void ItemsView_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (ItemsListView.SelectedItem is UnturnedItem item)
+        if (_syncingSelection) return;
+        if (sender is ListViewBase view && view.SelectedItem is UnturnedItem item)
         {
             ShowItemDetail(item);
         }
     }
 
-    private void ShowItemDetail(UnturnedItem item)
+    private void ViewModeMenuItem_Click(object sender, RoutedEventArgs e)
     {
+        if (sender is FrameworkElement fe && fe.Tag is string tag && int.TryParse(tag, out var level))
+        {
+            SetZoomLevel(level, showToast: false);
+        }
+    }
+
+    private void ItemsViewportGrid_PointerWheelChanged(object sender, PointerRoutedEventArgs e)
+    {
+        var ctrlDown = InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Control)
+            .HasFlag(CoreVirtualKeyStates.Down);
+        if (!ctrlDown) return;
+
+        var delta = e.GetCurrentPoint(ItemsViewportGrid).Properties.MouseWheelDelta;
+        if (delta == 0) return;
+
+        e.Handled = true;
+
+        var now = DateTime.UtcNow;
+        if (now - _lastZoomWheelUtc < TimeSpan.FromMilliseconds(120))
+            return;
+        _lastZoomWheelUtc = now;
+
+        var nextLevel = delta > 0 ? _zoomLevel + 1 : _zoomLevel - 1;
+        SetZoomLevel(nextLevel, showToast: true);
+    }
+
+    private void SetZoomLevel(int targetLevel, bool showToast)
+    {
+        var clamped = Math.Clamp(targetLevel, 0, ZoomLevels.Length - 1);
+        var changed = clamped != _zoomLevel;
+        _zoomLevel = clamped;
+
+        var (name, glyph) = ZoomLevels[_zoomLevel];
+        ViewModeLabel.Text = name;
+        ViewModeIcon.Glyph = glyph;
+
+        if (changed)
+        {
+            var useGrid = _zoomLevel >= 2;
+            var templateKey = _zoomLevel switch
+            {
+                0 => "CompactListItemTemplate",
+                1 => "StandardListItemTemplate",
+                2 => "MediumTileItemTemplate",
+                _ => "LargeCardItemTemplate",
+            };
+
+            _syncingSelection = true;
+            try
+            {
+                if (useGrid)
+                {
+                    ItemsListView.Visibility = Visibility.Collapsed;
+                    ItemsListView.ItemsSource = null;
+
+                    ItemsGridView.ItemTemplate = (DataTemplate)Resources[templateKey];
+                    ItemsGridView.ItemsSource = _filteredItems;
+                    ItemsGridView.Visibility = Visibility.Visible;
+
+                    if (_selectedItem is not null && _filteredItems.Contains(_selectedItem))
+                    {
+                        ItemsGridView.SelectedItem = _selectedItem;
+                        ItemsGridView.ScrollIntoView(_selectedItem);
+                    }
+                }
+                else
+                {
+                    ItemsGridView.Visibility = Visibility.Collapsed;
+                    ItemsGridView.ItemsSource = null;
+
+                    ItemsListView.ItemTemplate = (DataTemplate)Resources[templateKey];
+                    ItemsListView.ItemsSource = _filteredItems;
+                    ItemsListView.Visibility = Visibility.Visible;
+
+                    if (_selectedItem is not null && _filteredItems.Contains(_selectedItem))
+                    {
+                        ItemsListView.SelectedItem = _selectedItem;
+                        ItemsListView.ScrollIntoView(_selectedItem);
+                    }
+                }
+            }
+            finally
+            {
+                _syncingSelection = false;
+            }
+        }
+
+        if (showToast)
+        {
+            _ = ShowZoomToastAsync(name, glyph, _zoomLevel + 1, ZoomLevels.Length);
+        }
+    }
+
+    private async Task ShowZoomToastAsync(string name, string glyph, int step, int total)
+    {
+        _zoomToastCts?.Cancel();
+        _zoomToastCts?.Dispose();
+        var cts = new CancellationTokenSource();
+        _zoomToastCts = cts;
+
+        ZoomToastIcon.Glyph = glyph;
+        ZoomToastText.Text = $"{name} ({step}/{total})";
+        ZoomToastBorder.Visibility = Visibility.Visible;
+
+        try
+        {
+            await Task.Delay(1100, cts.Token);
+            ZoomToastBorder.Visibility = Visibility.Collapsed;
+        }
+        catch (TaskCanceledException)
+        {
+        }
+    }
+
+    private static bool IsSameItem(UnturnedItem? a, UnturnedItem? b)
+    {
+        if (a is null || b is null) return false;
+        if (ReferenceEquals(a, b)) return true;
+        if (!string.IsNullOrEmpty(a.Guid) && !string.IsNullOrEmpty(b.Guid)
+            && string.Equals(a.Guid, b.Guid, StringComparison.OrdinalIgnoreCase))
+            return true;
+        return a.Id == b.Id && string.Equals(a.Category, b.Category, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private void ShowItemDetail(UnturnedItem item, bool recordHistory = true)
+    {
+        if (recordHistory)
+        {
+            if (_detailHistoryIndex < 0 || !IsSameItem(_detailHistory[_detailHistoryIndex], item))
+            {
+                if (_detailHistoryIndex < _detailHistory.Count - 1)
+                {
+                    _detailHistory.RemoveRange(_detailHistoryIndex + 1, _detailHistory.Count - _detailHistoryIndex - 1);
+                }
+                _detailHistory.Add(item);
+                if (_detailHistory.Count > 50)
+                {
+                    _detailHistory.RemoveAt(0);
+                }
+                _detailHistoryIndex = _detailHistory.Count - 1;
+            }
+        }
+
         _selectedItem = item;
         IndexManagementToggle.IsChecked = false;
-        DetailPaneScroll.Visibility = Visibility.Visible;
+        DetailPaneContainer.Visibility = Visibility.Visible;
         IndexManagementScroll.Visibility = Visibility.Collapsed;
 
         NoSelectionPanel.Visibility = Visibility.Collapsed;
         DetailContentPanel.Visibility = Visibility.Visible;
+
+        UpdateDetailHistoryButtons();
+        SyncActiveListSelection(item);
+        DetailPaneScroll.ChangeView(null, 0, null, disableAnimation: true);
 
         DetailPrimaryName.Text = item.PrimaryName;
         DetailSecondaryName.Text = item.SecondaryName;
@@ -290,6 +452,7 @@ public sealed partial class ItemSearchPage : Page
         DetailRarityBadge.Background = item.RarityBackgroundBrush;
         DetailCategoryText.Text = item.CategoryLabel;
         DetailIdText.Text = item.Id.ToString();
+        UpdateCommandPreview();
 
         RichTextHelper.SetRichText(DetailDescriptionText, string.IsNullOrWhiteSpace(item.Description) ? "暂无描述" : item.Description);
 
@@ -298,6 +461,72 @@ public sealed partial class ItemSearchPage : Page
 
         RenderBlueprints(item);
         RenderUsages(item);
+    }
+
+    private void SyncActiveListSelection(UnturnedItem item)
+    {
+        if (ReferenceEquals(ActiveItemsView.SelectedItem, item)) return;
+        if (!_filteredItems.Contains(item)) return;
+
+        _syncingSelection = true;
+        try
+        {
+            ActiveItemsView.SelectedItem = item;
+            ActiveItemsView.ScrollIntoView(item);
+        }
+        finally
+        {
+            _syncingSelection = false;
+        }
+    }
+
+    private void UpdateDetailHistoryButtons()
+    {
+        var canGoBack = _detailHistoryIndex > 0;
+        var canGoForward = _detailHistoryIndex >= 0 && _detailHistoryIndex < _detailHistory.Count - 1;
+
+        DetailBackButton.IsEnabled = canGoBack;
+        DetailForwardButton.IsEnabled = canGoForward;
+
+        ToolTipService.SetToolTip(
+            DetailBackButton,
+            canGoBack ? $"后退：{_detailHistory[_detailHistoryIndex - 1].PrimaryName}" : "后退");
+        ToolTipService.SetToolTip(
+            DetailForwardButton,
+            canGoForward ? $"前进：{_detailHistory[_detailHistoryIndex + 1].PrimaryName}" : "前进");
+
+        DetailHistoryHintText.Text = _detailHistory.Count > 1
+            ? $"{_detailHistoryIndex + 1} / {_detailHistory.Count}"
+            : "物品详情";
+    }
+
+    private void DetailBack_Click(object sender, RoutedEventArgs e)
+    {
+        if (_detailHistoryIndex <= 0) return;
+        _detailHistoryIndex--;
+        ShowItemDetail(_detailHistory[_detailHistoryIndex], recordHistory: false);
+    }
+
+    private void DetailForward_Click(object sender, RoutedEventArgs e)
+    {
+        if (_detailHistoryIndex < 0 || _detailHistoryIndex >= _detailHistory.Count - 1) return;
+        _detailHistoryIndex++;
+        ShowItemDetail(_detailHistory[_detailHistoryIndex], recordHistory: false);
+    }
+
+    private void DetailPaneContainer_PointerPressed(object sender, PointerRoutedEventArgs e)
+    {
+        var props = e.GetCurrentPoint(DetailPaneContainer).Properties;
+        if (props.IsXButton1Pressed)
+        {
+            DetailBack_Click(sender, e);
+            e.Handled = true;
+        }
+        else if (props.IsXButton2Pressed)
+        {
+            DetailForward_Click(sender, e);
+            e.Handled = true;
+        }
     }
 
     private async Task LoadAndRender3DModelAsync(UnturnedItem item)
@@ -313,6 +542,7 @@ public sealed partial class ItemSearchPage : Page
         _zoom = 1.0f;
         DetailItemImage.Source = null;
         ModelEmptyHint.Visibility = Visibility.Collapsed;
+        ModelLoadingRing.IsActive = true;
         ModelLoadingRing.Visibility = Visibility.Visible;
 
         var gamePath = App.Settings.Current.GamePath;
@@ -341,7 +571,10 @@ public sealed partial class ItemSearchPage : Page
         finally
         {
             if (!ct.IsCancellationRequested)
+            {
+                ModelLoadingRing.IsActive = false;
                 ModelLoadingRing.Visibility = Visibility.Collapsed;
+            }
         }
     }
 
@@ -625,16 +858,22 @@ public sealed partial class ItemSearchPage : Page
             grid.Children.Add(qty);
         }
 
+        var isCurrentItem = target is not null && IsSameItem(target, _selectedItem);
+
         var btn = new Button
         {
             Content = grid,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
             Padding = new Thickness(8, 6, 10, 6),
-            IsEnabled = target is not null,
+            IsEnabled = target is not null && !isCurrentItem,
         };
 
-        if (target is not null)
+        if (isCurrentItem)
+        {
+            ToolTipService.SetToolTip(btn, "当前正在查看此物品");
+        }
+        else if (target is not null)
         {
             btn.Click += (_, _) => ShowItemDetail(target);
         }
@@ -662,6 +901,19 @@ public sealed partial class ItemSearchPage : Page
 
     // ── Command Template & Clipboard ──────────────────────────────────────────
 
+    private string BuildCommandForCurrentItem(string? templateOverride = null)
+    {
+        if (_selectedItem is null) return string.Empty;
+        var raw = templateOverride ?? CommandTemplateComboBox.Text;
+        var template = string.IsNullOrWhiteSpace(raw) ? "/give <id>" : raw.Trim();
+        return Regex.Replace(template, @"<id>|\{id\}", _selectedItem.Id.ToString(), RegexOptions.IgnoreCase);
+    }
+
+    private void UpdateCommandPreview(string? templateOverride = null)
+    {
+        CommandPreviewText.Text = BuildCommandForCurrentItem(templateOverride);
+    }
+
     private void CommandTemplateComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_initializing) return;
@@ -669,6 +921,7 @@ public sealed partial class ItemSearchPage : Page
         {
             App.Settings.Current.CommandTemplate = tmpl;
             App.Settings.Save();
+            UpdateCommandPreview(tmpl);
         }
     }
 
@@ -676,6 +929,17 @@ public sealed partial class ItemSearchPage : Page
     {
         App.Settings.Current.CommandTemplate = args.Text;
         App.Settings.Save();
+        UpdateCommandPreview(args.Text);
+    }
+
+    private void CopyId_Click(object sender, RoutedEventArgs e)
+    {
+        if (_selectedItem is null) return;
+        var idText = _selectedItem.Id.ToString();
+        var dp = new DataPackage();
+        dp.SetText(idText);
+        Clipboard.SetContent(dp);
+        ShowTopInfo(InfoBarSeverity.Success, "已复制物品 ID", idText);
     }
 
     private void CopyCommand_Click(object sender, RoutedEventArgs e)
@@ -685,7 +949,8 @@ public sealed partial class ItemSearchPage : Page
             ? "/give <id>"
             : CommandTemplateComboBox.Text.Trim();
 
-        var cmd = Regex.Replace(template, @"<id>|\{id\}", _selectedItem.Id.ToString(), RegexOptions.IgnoreCase);
+        var cmd = BuildCommandForCurrentItem(template);
+        UpdateCommandPreview(template);
 
         var dp = new DataPackage();
         dp.SetText(cmd);
@@ -711,7 +976,7 @@ public sealed partial class ItemSearchPage : Page
     {
         var showMgmt = IndexManagementToggle.IsChecked == true;
         IndexManagementScroll.Visibility = showMgmt ? Visibility.Visible : Visibility.Collapsed;
-        DetailPaneScroll.Visibility = showMgmt ? Visibility.Collapsed : Visibility.Visible;
+        DetailPaneContainer.Visibility = showMgmt ? Visibility.Collapsed : Visibility.Visible;
         if (showMgmt)
         {
             UpdateIndexManagementStats();
@@ -817,7 +1082,6 @@ public sealed partial class ItemSearchPage : Page
 
             SetItems(scanned);
             ShowTopInfo(InfoBarSeverity.Success, "索引构建完成", $"共扫描到 {scanned.Count} 条物品与载具数据。");
-            _ = TryBackgroundCloudSyncAsync(scanned);
         }
         catch (Exception ex)
         {

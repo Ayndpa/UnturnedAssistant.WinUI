@@ -274,6 +274,11 @@ public sealed class TranslationResult
 {
     public string DirPath { get; set; } = string.Empty;
     public string WrittenPath { get; set; } = string.Empty;
+    public string TranslatedContent { get; set; } = string.Empty;
+    public int PromptTokens { get; set; }
+    public int CompletionTokens { get; set; }
+    public int TotalTokens { get; set; }
+    public long LatencyMs { get; set; }
     public string Status { get; set; } = "success";
     public string? Error { get; set; }
 }
@@ -305,5 +310,6 @@ public sealed class AppSettings
     public string AiApiUrl { get; set; } = "https://api.openai.com/v1";
     public string AiApiKey { get; set; } = string.Empty;
     public string AiModel { get; set; } = "gpt-4o-mini";
-    public int? CloudLastSyncItemCount { get; set; }
+    public List<AiApiProfile> AiProfiles { get; set; } = [];
+    public string? ActiveAiProfileId { get; set; }
 }

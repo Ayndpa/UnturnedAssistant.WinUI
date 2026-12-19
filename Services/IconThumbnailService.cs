@@ -12,10 +12,40 @@ namespace UnturnedAssistant.WinUI.Services;
 /// </summary>
 public sealed class IconThumbnailService
 {
+    /// <summary>
+    /// Bump this whenever thumbnail rendering (camera angle, lighting, size) changes
+    /// so stale cached PNGs on disk are automatically invalidated and regenerated.
+    /// </summary>
+    public const int CacheVersion = 2;
+
     private const int IconSize = 96;
     private readonly SemaphoreSlim _renderGate = new(1, 1);
     private readonly ConcurrentDictionary<string, bool> _failedKeys = new(StringComparer.OrdinalIgnoreCase);
     private readonly byte[] _scratchBgra = new byte[IconSize * IconSize * 4];
+
+    public IconThumbnailService()
+    {
+        EnsureCacheVersion();
+    }
+
+    private void EnsureCacheVersion()
+    {
+        try
+        {
+            var dir = IconCacheDir;
+            var versionFile = Path.Combine(dir, ".version");
+            var expected = CacheVersion.ToString();
+            if (File.Exists(versionFile) && File.ReadAllText(versionFile).Trim() == expected)
+                return;
+
+            foreach (var f in Directory.EnumerateFiles(dir, "*.png"))
+            {
+                try { File.Delete(f); } catch { }
+            }
+            File.WriteAllText(versionFile, expected);
+        }
+        catch { }
+    }
 
     private static string IconCacheDir
     {

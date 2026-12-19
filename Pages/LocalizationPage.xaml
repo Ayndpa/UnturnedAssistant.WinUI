@@ -5,18 +5,20 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:models="using:UnturnedAssistant.WinUI.Models">
 
-    <ScrollViewer Padding="32,24">
-        <StackPanel Spacing="20" MaxWidth="1100" HorizontalAlignment="Stretch">
+    <ScrollViewer HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <Grid Padding="32,24">
+            <StackPanel MaxWidth="{StaticResource PageContentMaxWidth}" HorizontalAlignment="Stretch" Spacing="20">
 
-            <!-- Page Header -->
-            <StackPanel Spacing="4">
-                <TextBlock Text="汉化补丁" Style="{StaticResource TitleTextBlockStyle}" />
-                <TextBlock
-                    Text="从《未转变者中文社区》API 服务器实时获取最新可用的汉化补丁，一键下载并自动解压覆盖到游戏根目录。"
-                    Style="{StaticResource BodyTextBlockStyle}"
-                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                    TextWrapping="Wrap" />
-            </StackPanel>
+                <!-- Page Header -->
+                <Grid>
+                    <TextBlock Text="汉化补丁" Style="{StaticResource TitleTextBlockStyle}" VerticalAlignment="Center" />
+                    <Button x:Name="RefreshButton" HorizontalAlignment="Right" VerticalAlignment="Center" Click="Refresh_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon Glyph="&#xE72C;" FontSize="13" />
+                            <TextBlock Text="刷新列表" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
 
             <!-- Status Card -->
             <Border
@@ -30,43 +32,42 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <StackPanel Spacing="4">
-                        <TextBlock x:Name="InstallStatusTitle" Text="正在检测汉化状态..." Style="{StaticResource BodyStrongTextBlockStyle}" />
-                        <TextBlock x:Name="GamePathSubtitle" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                        <FontIcon Glyph="&#xE8C1;" FontSize="20" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" VerticalAlignment="Center" />
+                        <StackPanel Spacing="4">
+                            <TextBlock x:Name="InstallStatusTitle" Text="正在检测汉化状态..." Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <TextBlock x:Name="GamePathSubtitle" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                        </StackPanel>
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                        <Button x:Name="GoSettingsButton" Content="配置路径" Visibility="Collapsed" Click="GoSettings_Click" />
-                        <Button x:Name="UninstallButton" Content="清除汉化并还原英文" Visibility="Collapsed" Click="Uninstall_Click" />
+                        <Button x:Name="GoSettingsButton" Visibility="Collapsed" Click="GoSettings_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <FontIcon Glyph="&#xE713;" FontSize="13" />
+                                <TextBlock Text="配置路径" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="UninstallButton" Visibility="Collapsed" Click="Uninstall_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <FontIcon Glyph="&#xE74D;" FontSize="13" />
+                                <TextBlock Text="清除汉化并还原英文" />
+                            </StackPanel>
+                        </Button>
                     </StackPanel>
                 </Grid>
             </Border>
 
             <!-- Action Progress -->
             <StackPanel x:Name="ActionProgressPanel" Orientation="Horizontal" Spacing="12" Visibility="Collapsed">
-                <ProgressRing IsActive="True" Width="20" Height="20" />
+                <ProgressRing x:Name="ActionProgressRing" IsActive="False" Width="20" Height="20" />
                 <TextBlock x:Name="ActionStatusText" VerticalAlignment="Center" />
             </StackPanel>
 
             <!-- Feedback InfoBar -->
             <InfoBar x:Name="FeedbackInfoBar" IsOpen="False" IsClosable="True" />
 
-            <!-- Search & Refresh -->
-            <Grid ColumnSpacing="10">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <AutoSuggestBox
-                    x:Name="SearchBox"
-                    PlaceholderText="搜索汉化补丁或作者..."
-                    QueryIcon="Find"
-                    TextChanged="SearchBox_TextChanged" />
-                <Button x:Name="RefreshButton" Grid.Column="1" Content="刷新列表" Click="Refresh_Click" />
-            </Grid>
-
             <!-- Loading State -->
             <StackPanel x:Name="LoadingPanel" HorizontalAlignment="Center" Spacing="12" Padding="0,32" Visibility="Collapsed">
-                <ProgressRing IsActive="True" Width="36" Height="36" />
+                <ProgressRing x:Name="LoadingPanelRing" IsActive="False" Width="36" Height="36" />
                 <TextBlock Text="正在拉取最新汉化补丁列表..." Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             </StackPanel>
 
@@ -124,16 +125,21 @@
 
                                 <Button
                                     Grid.Row="2"
-                                    Content="一键下载并安装"
                                     Style="{StaticResource AccentButtonStyle}"
                                     HorizontalAlignment="Stretch"
                                     Tag="{x:Bind}"
-                                    Click="InstallMod_Click" />
+                                    Click="InstallMod_Click">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <FontIcon Glyph="&#xE896;" FontSize="13" />
+                                        <TextBlock Text="一键下载并安装" />
+                                    </StackPanel>
+                                </Button>
                             </Grid>
                         </Border>
                     </DataTemplate>
                 </ItemsRepeater.ItemTemplate>
             </ItemsRepeater>
-        </StackPanel>
+            </StackPanel>
+        </Grid>
     </ScrollViewer>
 </Page>

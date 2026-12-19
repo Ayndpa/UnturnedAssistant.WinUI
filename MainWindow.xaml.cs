@@ -15,6 +15,8 @@ public sealed partial class MainWindow : Window
 {
     public bool IsUpdateAvailable { get; private set; }
     public RemoteVersionInfo? LatestVersionInfo { get; private set; }
+    public bool HasCheckedUpdate { get; private set; }
+    public event Action? UpdateStatusChanged;
 
     public MainWindow()
     {
@@ -27,6 +29,14 @@ public sealed partial class MainWindow : Window
 
         ConfigureWindowSizeAndIcon();
         ApplyTheme(App.Settings.Current.ThemeMode);
+
+        Activated += (_, args) =>
+        {
+            if (args.WindowActivationState != WindowActivationState.Deactivated)
+            {
+                RootGrid.InvalidateMeasure();
+            }
+        };
 
         // Select Home initially
         NavView.SelectedItem = NavView.MenuItems[0];
@@ -82,9 +92,9 @@ public sealed partial class MainWindow : Window
         {
             "home" => typeof(HomePage),
             "id-search" => typeof(ItemSearchPage),
-            "maps" => typeof(MapsPage),
             "localization" => typeof(LocalizationPage),
             "ai-translation" => typeof(AiTranslationPage),
+            "p2p-host" => typeof(P2PHostPage),
             "system-optimization" => typeof(SystemOptimizationPage),
             _ => typeof(HomePage),
         };
@@ -121,6 +131,8 @@ public sealed partial class MainWindow : Window
             var (isNewer, latest) = await App.Updater.CheckForUpdateAsync();
             LatestVersionInfo = latest;
             IsUpdateAvailable = isNewer;
+            HasCheckedUpdate = true;
+            UpdateStatusChanged?.Invoke();
 
             if (isNewer && latest is not null)
             {

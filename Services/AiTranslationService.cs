@@ -212,14 +212,18 @@ public sealed class AiTranslationService
         if (!string.IsNullOrWhiteSpace(apiKey))
             req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
 
+        var sw = Stopwatch.StartNew();
         using var resp = await Http.SendAsync(req, ct);
         var body = await resp.Content.ReadAsStringAsync(ct);
+        sw.Stop();
         if (!resp.IsSuccessStatusCode)
             throw new InvalidOperationException($"API 错误 {(int)resp.StatusCode}: {body}");
 
         var translated = ExtractChatContent(body).Trim();
         if (string.IsNullOrEmpty(translated))
             throw new InvalidOperationException("LLM 返回了空内容，请检查 API 配置");
+
+        var (promptTokens, completionTokens, totalTokens) = ExtractUsage(body, systemPrompt.Length + userMessage.Length, translated.Length);
 
         // Write UTF-8 with BOM to match Unturned convention
         var utf8Bom = new UTF8Encoding(encoderShouldEmitUTF8Identifier: true);
@@ -229,8 +233,35 @@ public sealed class AiTranslationService
         {
             DirPath = item.DirPath,
             WrittenPath = writtenPath,
+            TranslatedContent = translated,
+            PromptTokens = promptTokens,
+            CompletionTokens = completionTokens,
+            TotalTokens = totalTokens,
+            LatencyMs = sw.ElapsedMilliseconds,
             Status = "success",
         };
+    }
+
+    private static (int Prompt, int Completion, int Total) ExtractUsage(string json, int inputChars, int outputChars)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            if (doc.RootElement.TryGetProperty("usage", out var usage) && usage.ValueKind == JsonValueKind.Object)
+            {
+                var p = usage.TryGetProperty("prompt_tokens", out var pt) && pt.TryGetInt32(out var pv) ? pv : 0;
+                var c = usage.TryGetProperty("completion_tokens", out var ctProp) && ctProp.TryGetInt32(out var cv) ? cv : 0;
+                var t = usage.TryGetProperty("total_tokens", out var tt) && tt.TryGetInt32(out var tv) ? tv : p + c;
+                if (t > 0 || p > 0 || c > 0)
+                    return (p, c, t > 0 ? t : p + c);
+            }
+        }
+        catch { }
+
+        // Fallback estimate when a custom OpenAI-compatible provider omits usage
+        var estPrompt = Math.Max(1, inputChars / 3);
+        var estCompletion = Math.Max(1, outputChars / 2);
+        return (estPrompt, estCompletion, estPrompt + estCompletion);
     }
 
     private static string ExtractChatContent(string json)

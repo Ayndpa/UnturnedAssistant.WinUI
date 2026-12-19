@@ -48,13 +48,15 @@ public sealed partial class LocalizationPage : Page
 
     private async Task FetchModsAsync()
     {
+        LoadingPanelRing.IsActive = true;
         LoadingPanel.Visibility = Visibility.Visible;
         EmptyText.Visibility = Visibility.Collapsed;
         RefreshButton.IsEnabled = false;
         try
         {
             _allMods = await App.Localization.FetchOnlineModsAsync();
-            ApplyFilter();
+            ModsRepeater.ItemsSource = _allMods;
+            EmptyText.Visibility = _allMods.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         }
         catch (Exception ex)
         {
@@ -62,25 +64,11 @@ public sealed partial class LocalizationPage : Page
         }
         finally
         {
+            LoadingPanelRing.IsActive = false;
             LoadingPanel.Visibility = Visibility.Collapsed;
             RefreshButton.IsEnabled = true;
         }
     }
-
-    private void ApplyFilter()
-    {
-        var q = SearchBox.Text.Trim();
-        var filtered = string.IsNullOrEmpty(q)
-            ? _allMods
-            : _allMods.Where(m =>
-                m.Title.Contains(q, StringComparison.OrdinalIgnoreCase) ||
-                m.Author.Contains(q, StringComparison.OrdinalIgnoreCase)).ToList();
-
-        ModsRepeater.ItemsSource = filtered;
-        EmptyText.Visibility = filtered.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-    }
-
-    private void SearchBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args) => ApplyFilter();
 
     private async void Refresh_Click(object sender, RoutedEventArgs e) => await FetchModsAsync();
 
@@ -142,6 +130,7 @@ public sealed partial class LocalizationPage : Page
     private void SetBusy(bool busy, string? status)
     {
         _isBusy = busy;
+        ActionProgressRing.IsActive = busy;
         ActionProgressPanel.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
         ActionStatusText.Text = status ?? string.Empty;
         RefreshButton.IsEnabled = !busy;

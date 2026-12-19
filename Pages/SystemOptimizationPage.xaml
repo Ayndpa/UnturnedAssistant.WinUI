@@ -5,17 +5,12 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:models="using:UnturnedAssistant.WinUI.Models">
 
-    <ScrollViewer Padding="32,24">
-        <StackPanel Spacing="24" MaxWidth="900" HorizontalAlignment="Stretch">
+    <ScrollViewer HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <Grid Padding="32,24">
+            <StackPanel MaxWidth="{StaticResource PageContentMaxWidth}" HorizontalAlignment="Stretch" Spacing="24">
 
             <!-- Page Header -->
-            <StackPanel Spacing="4">
-                <TextBlock Text="系统优化" Style="{StaticResource TitleTextBlockStyle}" />
-                <TextBlock
-                    Text="一键优化 Windows 系统设置，提升游戏兼容性与运行流畅度。"
-                    Style="{StaticResource BodyTextBlockStyle}"
-                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-            </StackPanel>
+            <TextBlock Text="系统优化" Style="{StaticResource TitleTextBlockStyle}" />
 
             <!-- Section 1: IME Compatibility -->
             <StackPanel Spacing="12">
@@ -31,21 +26,14 @@
                     CornerRadius="8"
                     Padding="20">
                     <StackPanel Spacing="14">
-                        <ProgressRing x:Name="ImeLoadingRing" IsActive="True" Visibility="Collapsed" HorizontalAlignment="Left" />
+                        <ProgressRing x:Name="ImeLoadingRing" IsActive="False" Visibility="Collapsed" HorizontalAlignment="Left" />
 
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <StackPanel Spacing="4" VerticalAlignment="Center">
-                                <TextBlock x:Name="ImeStatusTitle" Text="正在检测系统输入法配置..." Style="{StaticResource BodyStrongTextBlockStyle}" />
-                                <TextBlock
-                                    Text="切换微软拼音输入法旧版兼容性模式，解决 Unity 游戏内打字卡死、闪退和候选框消失问题。"
-                                    Style="{StaticResource CaptionTextBlockStyle}"
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    TextWrapping="Wrap" />
-                            </StackPanel>
+                            <TextBlock x:Name="ImeStatusTitle" Text="正在检测系统输入法配置..." Style="{StaticResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
                             <ToggleSwitch
                                 x:Name="ImeCompatToggle"
                                 Grid.Column="1"
@@ -55,23 +43,60 @@
                         </Grid>
 
                         <StackPanel Orientation="Horizontal" Spacing="10">
-                            <Button x:Name="RestartImeButton" Content="一键刷新输入法服务 (推荐)" Style="{StaticResource AccentButtonStyle}" Click="RestartIme_Click" />
-                            <Button Content="刷新状态" Click="RefreshIme_Click" />
+                            <Button x:Name="RestartImeButton" Style="{StaticResource AccentButtonStyle}" Click="RestartIme_Click">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <FontIcon Glyph="&#xE72C;" FontSize="13" />
+                                    <TextBlock x:Name="RestartImeButtonText" Text="一键刷新输入法服务 (推荐)" />
+                                </StackPanel>
+                            </Button>
+                            <Button Click="RefreshIme_Click">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <FontIcon Glyph="&#xE895;" FontSize="13" />
+                                    <TextBlock Text="刷新状态" />
+                                </StackPanel>
+                            </Button>
                         </StackPanel>
 
                         <InfoBar x:Name="ImeInfoBar" IsOpen="False" IsClosable="True" />
                     </StackPanel>
                 </Border>
 
-                <Expander Header="为什么要开启此选项？" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
-                    <StackPanel Spacing="8">
-                        <TextBlock TextWrapping="Wrap" Text="微软在 Windows 10/11 后期版本中引入了新版微软拼音输入法。许多基于 Unity/Unreal 引擎的游戏（如《Unturned》）在兼容性方面存在缺陷：" />
-                        <TextBlock TextWrapping="Wrap" Text="• 游戏卡死与崩溃：在游戏内误唤出输入法输入中文时，可能导致窗口无响应或闪退。" />
-                        <TextBlock TextWrapping="Wrap" Text="• 输入框无法显示：聊天框中输入汉字时看不见选字框。" />
-                        <TextBlock TextWrapping="Wrap" Text="• 丢失窗口焦点：打字可能导致游戏最小化或鼠标指针飞出窗口。" />
-                        <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="开启旧版兼容模式不影响日常打字体验，但能彻底解决游戏内中文输入冲突。" />
+                <!-- IME Explanation Card -->
+                <Border
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="20">
+                    <StackPanel Spacing="10">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon Glyph="&#xE946;" FontSize="15" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" VerticalAlignment="Center" />
+                            <TextBlock Text="为什么要开启此选项？" Style="{StaticResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock
+                            Text="微软在 Windows 10/11 后期版本中引入了新版微软拼音输入法。然而，许多采用 Unity/Unreal 等引擎开发的老款游戏（如《Unturned》）在兼容性方面存在缺陷。"
+                            TextWrapping="Wrap"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <StackPanel Spacing="6" Margin="8,0,0,0">
+                            <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}">
+                                <Run Text="• 游戏卡死与崩溃：" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
+                                <Run Text="在游戏内按 Shift 或 Ctrl 误唤出输入法输入中文时，可能导致游戏窗口无响应甚至闪退。" />
+                            </TextBlock>
+                            <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}">
+                                <Run Text="• 输入框无法显示：" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
+                                <Run Text="在聊天框中输入汉字时，看不见选字框，导致只能盲打。" />
+                            </TextBlock>
+                            <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}">
+                                <Run Text="• 丢失窗口焦点：" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
+                                <Run Text="打字会导致游戏被最小化或者鼠标指针飞出游戏窗口。" />
+                            </TextBlock>
+                        </StackPanel>
+                        <TextBlock
+                            Text="开启「使用以前版本的微软拼音输入法」（兼容性模式）是目前公认最完美的解决方案，不会影响日常电脑打字体验，但能彻底解决游戏内中文输入的冲突。"
+                            TextWrapping="Wrap"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                     </StackPanel>
-                </Expander>
+                </Border>
             </StackPanel>
 
             <!-- Section 2: PageFile / Virtual Memory -->
@@ -88,7 +113,7 @@
                     CornerRadius="8"
                     Padding="20">
                     <StackPanel Spacing="14">
-                        <ProgressRing x:Name="PfLoadingRing" IsActive="True" Visibility="Collapsed" HorizontalAlignment="Left" />
+                        <ProgressRing x:Name="PfLoadingRing" IsActive="False" Visibility="Collapsed" HorizontalAlignment="Left" />
 
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -150,22 +175,62 @@
                         <InfoBar x:Name="PfInfoBar" IsOpen="False" IsClosable="True" />
 
                         <StackPanel Orientation="Horizontal" Spacing="10">
-                            <Button x:Name="SetCustomPfButton" Content="一键调整至最空磁盘 (8 GB 固定)" Style="{StaticResource AccentButtonStyle}" Click="SetCustomPageFile_Click" />
-                            <Button x:Name="SetAutoPfButton" Content="恢复系统自动管理" Click="SetAutoPageFile_Click" />
-                            <Button Content="刷新" Click="RefreshPageFile_Click" />
+                            <Button x:Name="SetCustomPfButton" Style="{StaticResource AccentButtonStyle}" Click="SetCustomPageFile_Click">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <FontIcon Glyph="&#xEDA2;" FontSize="13" />
+                                    <TextBlock x:Name="SetCustomPfButtonText" Text="一键调整至最空磁盘 (8 GB 固定)" />
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="SetAutoPfButton" Click="SetAutoPageFile_Click">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <FontIcon Glyph="&#xE777;" FontSize="13" />
+                                    <TextBlock Text="恢复系统自动管理" />
+                                </StackPanel>
+                            </Button>
+                            <Button Click="RefreshPageFile_Click">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <FontIcon Glyph="&#xE72C;" FontSize="13" />
+                                    <TextBlock Text="刷新" />
+                                </StackPanel>
+                            </Button>
                         </StackPanel>
                     </StackPanel>
                 </Border>
 
-                <Expander Header="操作说明与注意事项" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
-                    <StackPanel Spacing="6">
-                        <TextBlock TextWrapping="Wrap" Text="• 操作需要管理员权限：系统将弹出 UAC 提权提示，请点击「是」允许操作。" />
-                        <TextBlock TextWrapping="Wrap" Text="• 需要重启生效：虚拟内存的变更在 Windows 中需要重启电脑后才会完全生效。" />
-                        <TextBlock TextWrapping="Wrap" Text="• 一键调整逻辑：自动选取当前剩余空间最多的磁盘，清除其他磁盘的页面文件，并在该磁盘创建初始与最大均为 8 GB 的固定大小页面文件。" />
-                        <TextBlock TextWrapping="Wrap" Text="• 固定大小可避免 Windows 动态扩展页面文件时产生的磁盘碎片，提升游戏流畅度。" />
+                <!-- PageFile Explanation Card -->
+                <Border
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="20">
+                    <StackPanel Spacing="10">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon Glyph="&#xE7BA;" FontSize="15" Foreground="{ThemeResource SystemFillColorCautionBrush}" VerticalAlignment="Center" />
+                            <TextBlock Text="操作说明与注意事项" Style="{StaticResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel Spacing="6" Margin="8,0,0,0">
+                            <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}">
+                                <Run Text="• 操作需要管理员权限：" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
+                                <Run Text="系统将弹出 UAC 提权提示，请点击「是」以允许操作。" />
+                            </TextBlock>
+                            <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}">
+                                <Run Text="• 需要重启生效：" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
+                                <Run Text="虚拟内存的变更在 Windows 中需要重启电脑后才能完全生效。" />
+                            </TextBlock>
+                            <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}">
+                                <Run Text="• 一键调整逻辑：" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
+                                <Run Text="自动选取当前剩余空间最多的磁盘，将所有其他磁盘的页面文件清除，并在该磁盘上创建初始与最大均为 8 GB 的固定大小页面文件。" />
+                            </TextBlock>
+                            <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}">
+                                <Run Text="• 为什么设置 8 GB：" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
+                                <Run Text="8 GB 的虚拟内存对于大多数游戏而言已足够，且固定大小可避免 Windows 动态扩展页面文件时产生的磁盘碎片，提升整体性能。" />
+                            </TextBlock>
+                        </StackPanel>
                     </StackPanel>
-                </Expander>
+                </Border>
             </StackPanel>
-        </StackPanel>
+            </StackPanel>
+        </Grid>
     </ScrollViewer>
 </Page>

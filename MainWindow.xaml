@@ -35,7 +35,7 @@
             SelectionChanged="NavView_SelectionChanged">
 
             <NavigationView.MenuItems>
-                <NavigationViewItem Content="首页推荐" Tag="home">
+                <NavigationViewItem Content="主页" Tag="home">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE80F;" />
                     </NavigationViewItem.Icon>
@@ -43,11 +43,6 @@
                 <NavigationViewItem Content="物品百科" Tag="id-search">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE8F1;" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
-                <NavigationViewItem Content="地图雷达" Tag="maps">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE707;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
                 <NavigationViewItem Content="汉化补丁" Tag="localization">
@@ -58,6 +53,11 @@
                 <NavigationViewItem Content="AI 翻译" Tag="ai-translation">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE945;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="P2P 联机" Tag="p2p-host">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE716;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
                 <NavigationViewItem Content="系统优化" Tag="system-optimization">
